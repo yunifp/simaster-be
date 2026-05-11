@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  password  String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  roles     UserRole[]
+
+  @@map("user")
+}
+
+model OtpLog {
+  id        String   @id @default(uuid())
+  email     String
+  otp       String
+  isUsed    Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("otp_log")
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  name        String           @unique
+  description String?
+  menuAccess  RoleMenuAccess[]
+  users       UserRole[]
+
+  @@map("role")
+}
+
+model Permission {
+  id         String           @id @default(uuid())
+  name       String           @unique
+  roleAccess RoleMenuAccess[]
+
+  @@map("permission")
+}
+
+model Menu {
+  id         String           @id @default(uuid())
+  title      String
+  path       String
+  icon       String?
+  order      Int              @default(0)
+  parentId   String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  parent     Menu?            @relation("SubMenus", fields: [parentId], references: [id])
+  children   Menu[]           @relation("SubMenus")
+  roleAccess RoleMenuAccess[]
+
+  @@index([parentId], map: "menu_parentId_fkey")
+  @@map("menu")
+}
+
+model RoleMenuAccess {
+  id           String     @id @default(uuid())
+  roleId       String
+  menuId       String
+  permissionId String
+  menu         Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, menuId, permissionId])
+  @@index([menuId], map: "rolemenuaccess_menuId_fkey")
+  @@index([permissionId], map: "rolemenuaccess_permissionId_fkey")
+  @@map("rolemenuaccess")
+}
+
+model UserRole {
+  userId String
+  roleId String
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId], map: "userrole_roleId_fkey")
+  @@map("userrole")
+}
+
+// ==========================================
+// KUMPULAN ENUM
+// ==========================================
+enum LevelWilayah {
+  PROV
+  KAB
+  KEC
+  KEL
+}
+
+enum AksiLog {
+  INSERT
+  UPDATE
+  DELETE
+}
+
+// 1. Enum Status untuk Master Data Management (Draft to Publish)
+enum StatusWilayah {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// ==========================================
+// MASTER DATA KPU
+// ==========================================
+model MstWilayah {
+  id_wilayah   String             @id @default(uuid())
+  kode_pro     String?            @db.VarChar(2)
+  kode_kab     String?            @db.VarChar(2)
+  kode_kec     String?            @db.VarChar(2)
+  kode_kel     String?            @db.VarChar(4)
+  
+  // ---> HAPUS @unique di sini karena kita menggunakan Composite Unique <---
+  kode_full    String             @db.VarChar(15) 
+  
+  nama_wilayah String             @db.VarChar(100)
+  level        LevelWilayah
+  parent_id    String?
+  is_active    Boolean            @default(true)
+  version_id   Int?
+  
+  // Status Publikasi
+  status       StatusWilayah      @default(PUBLISHED)
+
+  parent       MstWilayah?        @relation("WilayahHierarchy", fields: [parent_id], references: [id_wilayah])
+  children     MstWilayah[]       @relation("WilayahHierarchy")
+  version      MstWilayahVersion? @relation(fields: [version_id], references: [id_version])
+  logs         MstWilayahLog[]
+
+  // ---> TRUE SNAPSHOTTING (SOLUSI 2) <---
+  // Kode wilayah boleh ada duplikatnya di database (misal karena proses Cloning), 
+  // asalkan versi_id nya berbeda.
+  @@unique([kode_full, version_id]) 
+
+  @@index([kode_pro])
+  @@index([kode_kab])
+  @@index([kode_kec])
+  @@index([kode_kel])
+  @@index([parent_id])
+  @@index([version_id])
+  @@map("mst_wilayah")
+}
+
+model MstWilayahVersion {
+  id_version  Int          @id @default(autoincrement())
+  
+  // ---> UBAH JADI VarChar(20) AGAR AMAN SAAT SEEDING <---
+  nomor_versi String       @db.VarChar(20) 
+  
+  tgl_berlaku DateTime     @db.Date
+  keterangan  String?      @db.Text
+  is_current  Boolean      @default(false)
+  wilayah     MstWilayah[]
+
+  @@map("mst_wilayah_version")
+}
+
+model MstWilayahLog {
+  id_log      BigInt     @id @default(autoincrement())
+  id_wilayah  String
+  aksi        AksiLog
+  data_lama   Json?
+  data_baru   Json?
+  user_update String?    @db.VarChar(50)
+  created_at  DateTime   @default(now())
+
+  wilayah     MstWilayah @relation(fields: [id_wilayah], references: [id_wilayah], onDelete: Cascade)
+
+  @@index([id_wilayah])
+  @@map("mst_wilayah_log")
+}
+
+model MstApiKey {
+  id_key       String    @id @default(uuid())
+  client_name  String    @db.VarChar(100) // Contoh: "Aplikasi Sidalih", "Sirekap Mobile"
+  api_key      String    @unique @db.VarChar(100)
+  secret_hash  String    @db.VarChar(255) // Untuk keamanan ekstra (opsional)
+  is_active    Boolean   @default(true)
+  expires_at   DateTime? // null jika tidak ada kedaluwarsa
+  created_at   DateTime  @default(now())
+  last_used_at DateTime?
+
+  @@map("mst_api_key")
+}
+
+model MstApiLog {
+  id_log      String   @id @default(uuid())
+  aktor       String   @db.VarChar(100) // Nama Admin atau Nama Client (Sidalih)
+  tipe_aktor  String   @db.VarChar(50)  // "USER_ADMIN" atau "CLIENT_API"
+  metode      String   @db.VarChar(10)  // GET, POST, PUT, DELETE
+  endpoint    String   @db.Text
+  status_code Int                       // 200, 401, 404, 500, dll
+  ip_address  String?  @db.VarChar(50)
+  user_agent  String?  @db.Text
+  waktu_akses DateTime @default(now())
+
+  @@map("mst_api_log")
+}

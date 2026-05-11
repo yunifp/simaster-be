@@ -1,0 +1,167 @@
+[
+  {
+    "id_wilayah": "33000000-0000-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "00",
+    "kode_kec": "00",
+    "kode_kel": "0000",
+    "kode_full": "33.00.00.0000",
+    "nama_wilayah": "JAWA TENGAH",
+    "level": "PROV",
+    "parent_id": null
+  },
+  {
+    "id_wilayah": "33020000-0000-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "02",
+    "kode_kec": "00",
+    "kode_kel": "0000",
+    "kode_full": "33.02.00.0000",
+    "nama_wilayah": "KABUPATEN BANYUMAS",
+    "level": "KAB",
+    "parent_id": "33000000-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33030000-0000-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "03",
+    "kode_kec": "00",
+    "kode_kel": "0000",
+    "kode_full": "33.03.00.0000",
+    "nama_wilayah": "KABUPATEN PURBALINGGA",
+    "level": "KAB",
+    "parent_id": "33000000-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33021000-0000-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "02",
+    "kode_kec": "10",
+    "kode_kel": "0000",
+    "kode_full": "33.02.10.0000",
+    "nama_wilayah": "KECAMATAN KEMBARAN",
+    "level": "KEC",
+    "parent_id": "33020000-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33022400-0000-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "02",
+    "kode_kec": "24",
+    "kode_kel": "0000",
+    "kode_full": "33.02.24.0000",
+    "nama_wilayah": "KECAMATAN PURWOKERTO SELATAN",
+    "level": "KEC",
+    "parent_id": "33020000-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33030100-0000-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "03",
+    "kode_kec": "01",
+    "kode_kel": "0000",
+    "kode_full": "33.03.01.0000",
+    "nama_wilayah": "KECAMATAN KEMANGKON",
+    "level": "KEC",
+    "parent_id": "33030000-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33030600-0000-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "03",
+    "kode_kec": "06",
+    "kode_kel": "0000",
+    "kode_full": "33.03.06.0000",
+    "nama_wilayah": "KECAMATAN PURBALINGGA",
+    "level": "KEC",
+    "parent_id": "33030000-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33021020-0001-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "02",
+    "kode_kec": "10",
+    "kode_kel": "2001",
+    "kode_full": "33.02.10.2001",
+    "nama_wilayah": "DUKUHWALUH",
+    "level": "KEL",
+    "parent_id": "33021000-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33021020-0002-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "02",
+    "kode_kec": "10",
+    "kode_kel": "2002",
+    "kode_full": "33.02.10.2002",
+    "nama_wilayah": "TAMBAKSARI",
+    "level": "KEL",
+    "parent_id": "33021000-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33022410-0001-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "02",
+    "kode_kec": "24",
+    "kode_kel": "1001",
+    "kode_full": "33.02.24.1001",
+    "nama_wilayah": "BERKOH",
+    "level": "KEL",
+    "parent_id": "33022400-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33022410-0002-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "02",
+    "kode_kec": "24",
+    "kode_kel": "1002",
+    "kode_full": "33.02.24.1002",
+    "nama_wilayah": "TELUK",
+    "level": "KEL",
+    "parent_id": "33022400-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33030120-0001-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "03",
+    "kode_kec": "01",
+    "kode_kel": "2001",
+    "kode_full": "33.03.01.2001",
+    "nama_wilayah": "PANICAN",
+    "level": "KEL",
+    "parent_id": "33030100-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33030120-0002-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "03",
+    "kode_kec": "01",
+    "kode_kel": "2002",
+    "kode_full": "33.03.01.2002",
+    "nama_wilayah": "PEGANDEKAN",
+    "level": "KEL",
+    "parent_id": "33030100-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33030610-0001-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "03",
+    "kode_kec": "06",
+    "kode_kel": "1001",
+    "kode_full": "33.03.06.1001",
+    "nama_wilayah": "PURBALINGGA LOR",
+    "level": "KEL",
+    "parent_id": "33030600-0000-4000-8000-000000000000"
+  },
+  {
+    "id_wilayah": "33030610-0002-4000-8000-000000000000",
+    "kode_pro": "33",
+    "kode_kab": "03",
+    "kode_kec": "06",
+    "kode_kel": "1002",
+    "kode_full": "33.03.06.1002",
+    "nama_wilayah": "PURBALINGGA WETAN",
+    "level": "KEL",
+    "parent_id": "33030600-0000-4000-8000-000000000000"
+  }
+]
