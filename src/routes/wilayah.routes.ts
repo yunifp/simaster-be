@@ -13,10 +13,11 @@ import {
   getWilayahVersions,
   createWilayahVersion,
   getWilayahPreviewSwagger,
-  getWilayahAllByVersion, // Fungsi Get All Baru
-  generateApiKey,         // Fungsi Generate Key Baru
-  getApiKeys,             // Fungsi Ambil List Key Baru
-  revokeApiKey            // Fungsi Cabut Key Baru
+  getWilayahAllByVersion, 
+  generateApiKey,        
+  getApiKeys,            
+  revokeApiKey,            
+  storeExternalWilayah     
 } from "../controllers/wilayah.controller";
 
 const router = Router();
@@ -78,5 +79,5 @@ router.delete("/:id", verifyToken, requirePermission(pathMenu, "DELETE"), delete
 
 // Audit Trail Route
 router.get("/:id/logs", verifyToken, requirePermission(pathMenu, "READ"), getWilayahLogs);
-
+router.post("/store", apiLimiter, verifyApiKey, storeExternalWilayah);
 export default router;

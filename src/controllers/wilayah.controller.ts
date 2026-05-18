@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { PrismaClient, StatusWilayah } from "@prisma/client";
+import { PrismaClient, StatusWilayah, LevelWilayah } from "@prisma/client";
 import crypto from "crypto";
 
 const prisma = new PrismaClient();
@@ -440,5 +440,133 @@ export const createWilayahVersion = async (req: Request, res: Response) => {
   } catch (error: any) {
     console.error("❌ ERROR RILIS VERSI:", error);
     res.status(400).json({ success: false, error: error.message });
+  }
+};
+
+
+// =====================================================================
+// API KPU EXTERNAL (M2M) - STORE DATA DARI APLIKASI LUAR (SINGLE & BULK)
+// =====================================================================
+
+export const storeExternalWilayah = async (req: Request, res: Response) => {
+  try {
+    const payload = req.body;
+
+    if (!payload) {
+      return res.status(400).json({
+        status: "error",
+        message: "Body request tidak boleh kosong."
+      });
+    }
+
+    // =================================================================
+    // SKENARIO 1: BULK POST (JIKA INPUT BERUPA ARRAY MASSAL)
+    // =================================================================
+    if (Array.isArray(payload)) {
+      if (payload.length === 0) {
+        return res.status(400).json({
+          status: "error",
+          message: "Array data wilayah tidak boleh kosong."
+        });
+      }
+
+      const dataToInsert: any[] = [];
+
+      // Validasi dan standarisasi padding setiap item di dalam array
+      for (const [index, item] of payload.entries()) {
+        if (!item.nama_wilayah || !item.level || !item.sumber) {
+          return res.status(400).json({
+            status: "error",
+            message: `Validasi gagal pada indeks ke-${index}: Field nama_wilayah, level, dan sumber wajib diisi.`
+          });
+        }
+
+        const kPro = formatKode(item.kode_pro, 2);
+        const kKab = formatKode(item.kode_kab, 2);
+        const kKec = formatKode(item.kode_kec, 2);
+        const kKel = formatKode(item.kode_kel, 4);
+
+        const kode_full = `${kPro}.${kKab}.${kKec}.${kKel}`;
+
+        dataToInsert.push({
+          kode_pro: kPro,
+          kode_kab: kKab,
+          kode_kec: kKec,
+          kode_kel: kKel,
+          kode_full,
+          nama_wilayah: String(item.nama_wilayah).toUpperCase(),
+          level: String(item.level).toUpperCase() as LevelWilayah, // <--- PERBAIKAN TYPESCRIPT
+          parent_id: item.parent_id || null,
+          sumber: item.sumber
+        });
+      }
+
+      // Eksekusi Bulk Insert menggunakan createMany agar sangat cepat & efisien
+      const inserted = await prisma.mstWilayahStore.createMany({
+        data: dataToInsert
+      });
+
+      return res.status(201).json({
+        status: "success",
+        message: `Berhasil menyimpan ${inserted.count} data wilayah secara massal (bulk) dengan standar.`,
+        meta: {
+          total_inserted: inserted.count
+        }
+      });
+    }
+
+    // =================================================================
+    // SKENARIO 2: SINGLE POST (JIKA INPUT BERUPA SATU OBJECT BIASA)
+    // =================================================================
+    const {
+      kode_pro,
+      kode_kab,
+      kode_kec,
+      kode_kel,
+      nama_wilayah,
+      level,
+      parent_id,
+      sumber
+    } = payload;
+
+    if (!nama_wilayah || !level || !sumber) {
+      return res.status(400).json({
+        status: "error",
+        message: "Field nama_wilayah, level, dan sumber wajib diisi."
+      });
+    }
+
+    const kPro = formatKode(kode_pro, 2);
+    const kKab = formatKode(kode_kab, 2);
+    const kKec = formatKode(kode_kec, 2);
+    const kKel = formatKode(kode_kel, 4);
+
+    const kode_full = `${kPro}.${kKab}.${kKec}.${kKel}`;
+
+    const newWilayahStore = await prisma.mstWilayahStore.create({
+      data: {
+        kode_pro: kPro,
+        kode_kab: kKab,
+        kode_kec: kKec,
+        kode_kel: kKel,
+        kode_full,
+        nama_wilayah: String(nama_wilayah).toUpperCase(),
+        level: String(level).toUpperCase() as LevelWilayah, // <--- PERBAIKAN TYPESCRIPT
+        parent_id: parent_id || null,
+        sumber
+      }
+    });
+
+    return res.status(201).json({
+      status: "success",
+      message: `Data wilayah dari sumber '${sumber}' berhasil disimpan dengan standar.`,
+      data: newWilayahStore
+    });
+
+  } catch (error: any) {
+    return res.status(500).json({
+      status: "error",
+      message: error.message
+    });
   }
 };
